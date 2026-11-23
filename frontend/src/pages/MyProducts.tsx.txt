@@ -1,0 +1,26 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api } from '../api'
+
+export function MyProducts() {
+  const [products, setProducts] = useState<any[]>([])
+
+  useEffect(() => { api.myProducts().then(setProducts) }, [])
+
+  return (
+    <div>
+      <h1>My Products</h1>
+      <div className="grid">
+        {products.map(p => (
+          <Link key={p.id} to={`/product/${p.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+            <div className="card">
+              <h3>{p.title}</h3>
+              <p style={{ color: '#0066cc', fontWeight: 'bold' }}>${p.price}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
+      {products.length === 0 && <p>No products yet. <Link to="/create">Create one!</Link></p>}
+    </div>
+  )
+}
