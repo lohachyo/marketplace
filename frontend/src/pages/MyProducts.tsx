@@ -5,11 +5,13 @@ import { api } from '../api'
 export function MyProducts() {
   const [products, setProducts] = useState<any[]>([])
 
-  useEffect(() => { api.myProducts().then(setProducts) }, [])
+  useEffect(() => { 
+    api.myProducts().then(setProducts).catch(console.error) 
+  }, [])
 
   return (
     <div>
-      <h1>My Products</h1>
+      <h1>Мои товары</h1>
       <div className="grid">
         {products.map(p => (
           <Link key={p.id} to={`/product/${p.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -20,7 +22,7 @@ export function MyProducts() {
           </Link>
         ))}
       </div>
-      {products.length === 0 && <p>No products yet. <Link to="/create">Create one!</Link></p>}
+      {products.length === 0 && <p>У вас пока нет товаров. <Link to="/create">Создать первый!</Link></p>}
     </div>
   )
 }

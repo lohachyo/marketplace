@@ -2,8 +2,6 @@ package service
 
 import (
 	"context"
-	"errors"
-
 	"github.com/google/uuid"
 	"marketplace/internal/model"
 	"marketplace/internal/pkg/validator"

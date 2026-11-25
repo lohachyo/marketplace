@@ -1,5 +1,7 @@
 import { Routes, Route, Link, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
+import { api } from './api'
+
 import { Catalog } from './pages/Catalog'
 import { ProductPage } from './pages/ProductPage'
 import { CreateProduct } from './pages/CreateProduct'
@@ -7,15 +9,21 @@ import { EditProduct } from './pages/EditProduct'
 import { Login } from './pages/Login'
 import { Register } from './pages/Register'
 import { MyProducts } from './pages/MyProducts'
-import { api } from './api'
+import { ProtectedRoute } from './ProtectedRoute' // <-- Добавлен импорт защиты
 
 export default function App() {
   const [user, setUser] = useState<{ id: string; email: string } | null>(null)
   const navigate = useNavigate()
 
+  // При загрузке страницы проверяем, есть ли токен, и если да — загружаем данные пользователя
   useEffect(() => {
     if (localStorage.getItem('token')) {
-      api.me().then(setUser).catch(() => localStorage.removeItem('token'))
+      api.me()
+        .then(setUser)
+        .catch(() => {
+          // Если токен протух или невалиден, очищаем его
+          localStorage.removeItem('token')
+        })
     }
   }, [])
 
@@ -37,26 +45,47 @@ export default function App() {
         <div>
           {user ? (
             <>
-              <span>{user.email}</span>
-              <button className="btn" onClick={logout}>Logout</button>
+              <span style={{ marginRight: '10px', color: '#666' }}>{user.email}</span>
+              <button className="btn btn-danger" onClick={logout}>Logout</button>
             </>
           ) : (
             <>
-              <Link to="/login">Login</Link>
+              <Link to="/login" style={{ marginRight: '10px' }}>Login</Link>
               <Link to="/register">Register</Link>
             </>
           )}
         </div>
       </nav>
+
       <div className="container">
         <Routes>
+          {/* Публичные страницы */}
           <Route path="/" element={<Catalog />} />
           <Route path="/product/:id" element={<ProductPage />} />
-          <Route path="/create" element={<CreateProduct />} />
-          <Route path="/edit/:id" element={<EditProduct />} />
-          <Route path="/login" element={<Login onLogin={(u) => setUser(u)} />} />
-          <Route path="/register" element={<Register onRegister={(u) => setUser(u)} />} />
-          <Route path="/my" element={<MyProducts />} />
+          
+          {/* Страницы авторизации (после успеха перекидываем на главную) */}
+          <Route 
+            path="/login" 
+            element={<Login onLogin={(u) => { setUser(u); navigate('/') }} />} 
+          />
+          <Route 
+            path="/register" 
+            element={<Register onRegister={(u) => { setUser(u); navigate('/') }} />} 
+          />
+
+          {/* 🔒 ЗАЩИЩЕННЫЕ страницы: без токена редирект на /login */}
+          <Route 
+            path="/create" 
+            element={<ProtectedRoute><CreateProduct /></ProtectedRoute>} 
+          />
+          <Route 
+            path="/edit/:id" 
+            element={<ProtectedRoute><EditProduct /></ProtectedRoute>} 
+          />
+          <Route 
+            path="/my" 
+            element={<ProtectedRoute><MyProducts /></ProtectedRoute>} 
+          />
         </Routes>
       </div>
     </>

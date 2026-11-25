@@ -1,20 +1,25 @@
 const API = '/api';
 
-function authHeader() {
+function getAuthHeaders(): Record<string, string> {
   const token = localStorage.getItem('token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return token ? { 'Authorization': `Bearer ${token}` } : {};
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(API + path, {
     ...options,
-    headers: { ...authHeader(), ...(options.headers || {}) },
+    headers: {
+      ...getAuthHeaders(),
+      ...(options.headers as Record<string, string> || {})
+    } as HeadersInit,
   });
+
   if (!res.ok) {
     const err = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(err.message || 'Request failed');
   }
-  if (res.status === 204) return null as T;
+  
+  if (res.status === 204) return null as unknown as T;
   return res.json();
 }
 
